@@ -51,3 +51,9 @@
 .hero-visual {
   position: relative;
 }
+
+.hero-actions a:not(.btn-primary) {
+  color: #2f3b38;
+  text-decoration: none;
+  font-weight: 500;
+}
