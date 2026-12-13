@@ -1,0 +1,53 @@
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 40px 10% 80px;
+}
+
+.hero-text {
+  max-width: 480px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f6e7d3;
+  color: #b9783a;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.hero h1 {
+  font-size: 48px;
+  line-height: 1.1;
+  margin: 16px 0;
+  color: #3f5d58;
+}
+
+.hero p {
+  color: #55605d;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.btn-primary {
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: #3f5d58;
+  color: #fff;
+  text-decoration: none;
+}
+
+.hero-visual {
+  position: relative;
+}
