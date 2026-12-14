@@ -19,7 +19,7 @@
 }
 
 .landing-login-btn:hover {
-  background: #f0f3f2;
+  background: transparent;
 }
 
 @media (max-width: 768px) {

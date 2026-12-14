@@ -3,18 +3,23 @@ import './Features.css'
 const recursos = [
   {
     id: 1,
-    titulo: 'Dados completos',
-    texto: 'Artista, ano, gravadora, faixas e muito mais de cada item.',
+    titulo: 'Catálogo completo',
+    texto: 'Artista, álbum, ano, gravadora, formato e muito mais.',
   },
   {
     id: 2,
-    titulo: 'Suas avaliações',
-    texto: 'Dê notas e escreva resenhas sobre cada disco.',
+    titulo: 'Estrelas',
+    texto: 'Dê de 1 a 5 estrelas para cada item da sua coleção.',
   },
   {
     id: 3,
-    titulo: 'Discos e CDs',
-    texto: 'Organize todas as suas mídias físicas em um só lugar.',
+    titulo: 'Resenhas',
+    texto: 'Escreva o que aquele álbum significa pra você.',
+  },
+  {
+    id: 4,
+    titulo: 'Discos & CDs',
+    texto: 'Vinil e CD: cada cópia da sua coleção merece um registro à altura.',
   },
 ]
 
