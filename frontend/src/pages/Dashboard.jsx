@@ -3,13 +3,22 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 import DiscCard from '../components/dashboard/DiscCard'
 import FilterTabs from '../components/dashboard/FilterTabs'
 import StatCard from '../components/dashboard/StatCard'
+import AddItemModal from '../components/dashboard/AddItemModal'
+import DiscDetailModal from '../components/dashboard/DiscDetailModal'
 import { mockDiscs, mockUser } from '../data/mockDiscs'
 
 function Dashboard() {
+  const [discos, setDiscos] = useState(mockDiscs)
+  const [modalAberto, setModalAberto] = useState(false)
+  const [discoSelecionado, setDiscoSelecionado] = useState(null)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('Todos')
 
-  const filteredDiscs = mockDiscs.filter((disc) => {
+  function adicionarDisco(novo) {
+    setDiscos([novo, ...discos])
+  }
+
+  const filteredDiscs = discos.filter((disc) => {
     const text = search.toLowerCase()
     const matchesSearch =
       disc.title.toLowerCase().includes(text) ||
@@ -24,14 +33,18 @@ function Dashboard() {
     return matchesSearch && matchesFilter
   })
 
-  const totalItems = mockDiscs.length
-  const totalVinis = mockDiscs.filter((disc) => disc.format === 'Vinil').length
-  const totalCDs = mockDiscs.filter((disc) => disc.format === 'CD').length
-  const totalRated = mockDiscs.filter((disc) => disc.rating > 0).length
+  const totalItems = discos.length
+  const totalVinis = discos.filter((disc) => disc.format === 'Vinil').length
+  const totalCDs = discos.filter((disc) => disc.format === 'CD').length
+  const totalRated = discos.filter((disc) => disc.rating > 0).length
 
   return (
     <div>
-      <DashboardHeader search={search} onSearchChange={setSearch} />
+      <DashboardHeader
+        search={search}
+        onSearchChange={setSearch}
+        onAddClick={() => setModalAberto(true)}
+      />
       <main style={{ padding: '32px' }}>
         <h1>Sua coleção, {mockUser.name}</h1>
 
@@ -77,11 +90,29 @@ function Dashboard() {
             }}
           >
             {filteredDiscs.map((disc) => (
-              <DiscCard key={disc.id} disc={disc} />
+              <DiscCard
+                key={disc.id}
+                disc={disc}
+                onClick={() => setDiscoSelecionado(disc)}
+              />
             ))}
           </div>
         )}
       </main>
+
+      {modalAberto && (
+        <AddItemModal
+          onClose={() => setModalAberto(false)}
+          onAdd={adicionarDisco}
+        />
+      )}
+
+      {discoSelecionado && (
+        <DiscDetailModal
+          disc={discoSelecionado}
+          onClose={() => setDiscoSelecionado(null)}
+        />
+      )}
     </div>
   )
 }

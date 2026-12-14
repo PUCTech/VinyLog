@@ -1,10 +1,10 @@
 import './DiscCard.css'
 
-function DiscCard({ disc }) {
+function DiscCard({ disc, onClick }) {
   const stars = '★'.repeat(disc.rating) + '☆'.repeat(5 - disc.rating)
 
-  return (
-    <article className="disc-card">
+  return ( 
+    <article className="disc-card" onClick={onClick}>
       <div className="disc-card__cover">
         <div className="disc-card__vinyl">
           <div className="disc-card__label" />
