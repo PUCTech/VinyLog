@@ -26,3 +26,12 @@
   font-size: 13px;
   color: #c0803a;
 }
+
+@media (max-width: 768px) {
+  .review-card {
+    left: -40px;
+    bottom: -45px;
+    width: 170px;
+    height: 155px;
+  }
+}

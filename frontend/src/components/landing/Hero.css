@@ -57,3 +57,23 @@
   text-decoration: none;
   font-weight: 500;
 }
+
+@media (max-width: 768px) {
+  .hero {
+    flex-direction: column;
+    padding: 24px 5% 56px;
+    gap: 40px;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .hero-text {
+    max-width: 100%;
+  }
+  .hero-visual {
+    width: 100%;
+    right: -40px;
+  }
+}

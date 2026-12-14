@@ -33,3 +33,15 @@
   border-radius: 50%;
   background: #ffffff;
 }
+
+@media (max-width: 768px) {
+  .vinyl-disc {
+    width: 260px;
+    height: 260px;
+  }
+
+  .vinyl-label {
+    width: 95px;
+    height: 95px;
+  }
+}

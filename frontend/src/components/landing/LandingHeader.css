@@ -21,3 +21,13 @@
 .landing-login-btn:hover {
   background: #f0f3f2;
 }
+
+@media (max-width: 768px) {
+  .landing-header {
+    padding: 16px 5%;
+  }
+
+  .landing-logo {
+    height: 32px;
+  }
+}
