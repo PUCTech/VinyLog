@@ -12,7 +12,7 @@ function Hero() {
         <p>O VinylLog é o site para catalogar suas mídias físicas, com todos os dados de cada item e suas próprias avaliações e resenhas!</p>
 
         <div className="hero-actions">
-          <Link to="/cadastro" className="btn-primary">Criar minha conta</Link>
+          <a href="#entrar" className="btn-primary">Criar minha conta</a>
           <a href="#recursos">Saiba mais</a>
         </div>
       </div>
