@@ -39,9 +39,9 @@ function AvatarMenu() {
               <button type="button" className="avatar-menu__item" onClick={fechar}>
                 <User size={18} /> Visualizar perfil
               </button>
-              <button type="button" className="avatar-menu__item" onClick={fechar}>
+              <Link to="/minhas-resenhas" className="avatar-menu__item" onClick={fechar}>
                 <MessageSquareText size={18} /> Minhas resenhas
-              </button>
+              </Link>
               <Link to="/lista-de-desejos" className="avatar-menu__item" onClick={fechar}>
                 <Heart size={18} /> Lista de desejos
               </Link>
