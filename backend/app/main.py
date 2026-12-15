@@ -1,11 +1,13 @@
-from fastapi import FastAPI
-from app.core.config import settings
-from app.routers import auth, dashboard
+if __name__ == "__main__" and not __package__:
+    import sys
+    from pathlib import Path
 
-app = FastAPI(title=settings.app_name)
-app.include_router(auth.router)
-app.include_router(dashboard.router)
+    # Resolve the app package before the sibling app.py script.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-@app.get("/")
-def teste():
-    return {"status":"funcionando"}
+from app.app import app
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app)

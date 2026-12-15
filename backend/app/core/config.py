@@ -12,6 +12,7 @@ class VinyLogSettings(BaseSettings):
     )
 
     app_name: str = "Vinylog"
+    password_pepper: SecretStr = Field(min_length=32)
     jwt_secret: SecretStr = Field(min_length=32)
     database_url: str
     supabase_url: str

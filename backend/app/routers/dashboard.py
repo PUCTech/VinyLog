@@ -2,6 +2,9 @@ from pydantic import BaseModel, Field
 from typing import Literal
 from fastapi import APIRouter
 
+from app.auth.dependencies import CurrentUser
+
+
 class CollectionItem(BaseModel):
     id: int
     title: str
@@ -23,10 +26,8 @@ class Dashboard(BaseModel):
 
 router = APIRouter()
 
-@router.get("/dashboard", response_model = Dashboard)
-def get_dashboard():
-    """Dashboard endpoint for user data and collection items
 
-    Not yet implemented
-    """
-    pass
+@router.get("/dashboard")
+def get_dashboard(user: CurrentUser) -> Dashboard:
+    initials = "".join(part[0] for part in user.name.split()[:2]).upper()
+    return Dashboard(user=User(name=user.name, initials=initials), items=[])
