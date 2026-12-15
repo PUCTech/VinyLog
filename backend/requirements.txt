@@ -2,3 +2,7 @@ fastapi
 uvicorn
 pydantic-settings
 SQLAlchemy==2.0.54
+psycopg[binary]>=3.2,<4
+PyJWT>=2.10.1,<3
+argon2-cffi>=23
+email-validator>=2,<3

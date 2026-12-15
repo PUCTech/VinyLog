@@ -1,4 +1,4 @@
-from app.db.connection import Base
+from app.models.db.connection import Base
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
