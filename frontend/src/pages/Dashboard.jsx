@@ -5,9 +5,11 @@ import FilterTabs from '../components/dashboard/FilterTabs'
 import StatCard from '../components/dashboard/StatCard'
 import AddItemModal from '../components/dashboard/AddItemModal'
 import DiscDetailModal from '../components/dashboard/DiscDetailModal'
-import { mockDiscs, mockUser } from '../data/mockDiscs'
+import { useOutletContext } from 'react-router-dom'
+import { mockDiscs } from '../data/mockDiscs'
 
 function Dashboard() {
+  const user = useOutletContext()
   const [discos, setDiscos] = useState(mockDiscs)
   const [modalAberto, setModalAberto] = useState(false)
   const [discoSelecionado, setDiscoSelecionado] = useState(null)
@@ -46,7 +48,7 @@ function Dashboard() {
         onAddClick={() => setModalAberto(true)}
       />
       <main style={{ padding: '32px' }}>
-        <h1>Sua coleção, {mockUser.name}</h1>
+        <h1>Sua coleção, {user.name}</h1>
 
         <div
           style={{

@@ -1,11 +1,11 @@
 import logo from "../../assets/images/logo.png";
 import './LandingHeader.css'
 
-function LandingHeader() {
+function LandingHeader({ onLogin }) {
   return (
     <header className="landing-header">
       <img src={logo} alt="VinyLog" className="landing-logo" />
-      <a href="#entrar" className="landing-login-btn">Entrar</a>
+      <a href="#entrar" onClick={onLogin} className="landing-login-btn">Entrar</a>
     </header>
   )
 }

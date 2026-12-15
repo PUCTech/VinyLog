@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { login, register } from '../../helpers/api'
 import './AuthCard.css'
 
-function AuthCard() {
-  const [aba, setAba] = useState('criar')   
+function AuthCard({ aba, setAba }) {
+  const [loading, setLoading] = useState(false)
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
@@ -15,7 +16,7 @@ function AuthCard() {
     setErro('')
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     if (aba === 'criar' && nome.trim() === '') {
@@ -26,13 +27,25 @@ function AuthCard() {
       setErro('Informe um e-mail válido.')
       return
     }
-    if (senha.length < 6) {
-      setErro('A senha precisa ter pelo menos 6 caracteres.')
+    if (aba === 'criar' && senha.length < 8) {
+      setErro('A senha precisa ter pelo menos 8 caracteres.')
       return
     }
 
     setErro('')
-    navigate('/dashboard')
+    setLoading(true)
+    try {
+      if (aba === 'criar') {
+        await register(nome.trim(), email.trim(), senha)
+        setAba('entrar')
+      }
+      await login(email.trim(), senha)
+      navigate('/dashboard', { replace: true })
+    } catch (error) {
+      setErro(error.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -40,14 +53,14 @@ function AuthCard() {
       <div className="auth-card">
         <div className="auth-tabs">
           <button
-            type="button"
+            type="button" disabled={loading}
             className={aba === 'criar' ? 'auth-tab active' : 'auth-tab'}
             onClick={() => trocarAba('criar')}
           >
             Criar conta
           </button>
           <button
-            type="button"
+            type="button" disabled={loading}
             className={aba === 'entrar' ? 'auth-tab active' : 'auth-tab'}
             onClick={() => trocarAba('entrar')}
           >
@@ -62,7 +75,7 @@ function AuthCard() {
             <label>
               Nome
               <input
-                type="text"
+                type="text" required maxLength={150} autoComplete="name"
                 placeholder="Seu nome"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
@@ -73,7 +86,7 @@ function AuthCard() {
           <label>
             E-mail
             <input
-              type="email"
+              type="email" required autoComplete="email"
               placeholder="voce@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -83,17 +96,18 @@ function AuthCard() {
           <label>
             Senha
             <input
-              type="password"
+              type="password" required maxLength={256}
+              autoComplete={aba === 'criar' ? 'new-password' : 'current-password'}
               placeholder="••••••"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
             />
           </label>
 
-          {erro && <p className="auth-error">{erro}</p>}
+          {erro && <p role="alert" className="auth-error">{erro}</p>}
 
-          <button type="submit" className="auth-submit">
-            {aba === 'criar' ? 'Criar conta' : 'Entrar'}
+          <button type="submit" disabled={loading} className="auth-submit">
+            {loading ? 'Aguarde…' : aba === 'criar' ? 'Criar conta' : 'Entrar'}
           </button>
 
           {aba === 'entrar' && (

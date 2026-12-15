@@ -1,5 +1,4 @@
 import logo from "../../assets/images/logo.png";
-import { mockUser } from "../../data/mockDiscs";
 import './DashboardHeader.css'
 import AvatarMenu from './AvatarMenu'
 

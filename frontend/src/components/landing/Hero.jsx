@@ -1,9 +1,8 @@
-import { Link } from 'react-router-dom'
 import VinylDisc from './VinylDisc'
 import ReviewCard from './ReviewCard'
 import './Hero.css'
 
-function Hero() {
+function Hero({ onRegister }) {
   return (
     <section className="hero">
       <div className="hero-text">
@@ -12,7 +11,7 @@ function Hero() {
         <p>O VinylLog é o site para catalogar suas mídias físicas, com todos os dados de cada item e suas próprias avaliações e resenhas!</p>
 
         <div className="hero-actions">
-          <a href="#entrar" className="btn-primary">Criar minha conta</a>
+          <a href="#entrar" onClick={onRegister} className="btn-primary">Criar minha conta</a>
           <a href="#recursos">Saiba mais</a>
         </div>
       </div>

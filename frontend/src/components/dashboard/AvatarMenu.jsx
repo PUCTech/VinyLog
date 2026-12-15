@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { User, MessageSquareText, Heart, LogOut } from 'lucide-react'
-import { mockUser } from '../../data/mockDiscs'
+import { logout } from '../../helpers/api'
 import './AvatarMenu.css'
 
 function AvatarMenu() {
+  const user = useOutletContext()
   const [aberto, setAberto] = useState(false)
   const navigate = useNavigate()
 
@@ -13,7 +14,7 @@ function AvatarMenu() {
   }
 
   function sair() {
-    fechar()
+    logout()
     navigate('/', { replace: true })
   }
 
@@ -31,8 +32,8 @@ function AvatarMenu() {
 
           <nav className="avatar-menu__list">
             <div className="avatar-menu__user">
-              <strong>{mockUser.name}</strong>
-              <span>{mockUser.email || 'colecionador@vinyllog.com'}</span>
+              <strong>{user.name}</strong>
+              <span>{user.email}</span>
             </div>
 
             <div className="avatar-menu__group">
