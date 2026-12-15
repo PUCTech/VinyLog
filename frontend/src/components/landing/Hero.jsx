@@ -1,5 +1,4 @@
 import VinylDisc from './VinylDisc'
-import ReviewCard from './ReviewCard'
 import './Hero.css'
 
 function Hero({ onRegister }) {
@@ -18,13 +17,6 @@ function Hero({ onRegister }) {
 
       <div className="hero-visual">
         <VinylDisc />
-        <ReviewCard
-          title="Clube da Esquina"
-          artist="Milton & Lô Borges"
-          year={1972}
-          stars={5}
-          review="Diretamente de março de 1972, chiado charmoso. Uma das maiores obras do MPB.. Obra-prima!"
-        />
       </div>
     </section>
   )

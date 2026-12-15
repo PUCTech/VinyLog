@@ -26,7 +26,6 @@ function DiscDetailModal({ disc, onClose }) {
             </span>
             <h2>{disc.title}</h2>
             <p className="detail-meta">{disc.artist} · {disc.year}</p>
-            <p><strong>Gravadora:</strong> {disc.label || 'Não informada'}</p>
           </div>
         </div>
 

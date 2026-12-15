@@ -6,9 +6,9 @@ function DiscCard({ disc, onClick }) {
   return ( 
     <article className="disc-card" onClick={onClick}>
       <div className="disc-card__cover">
-        <div className="disc-card__vinyl">
+        {disc.cover ? <img src={disc.cover} width="100%" height="100%" loading="lazy" alt="" /> : <div className="disc-card__vinyl">
           <div className="disc-card__label" />
-        </div>
+        </div>}
         {disc.favorite && <span className="disc-card__favorite">♥</span>}
       </div>
 

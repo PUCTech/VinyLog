@@ -1,35 +1,23 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { mockWishlist } from '../data/mockWishlist'
+import useLibrary from '../helpers/useLibrary'
+import { api } from '../helpers/api'
+import AddItemModal from '../components/dashboard/AddItemModal'
 import './Wishlist.css'
 
-const formInicial = { title: '', artist: '', format: 'Vinil' }
-
 function Wishlist() {
-  const [itens, setItens] = useState(mockWishlist)
-  const [form, setForm] = useState(formInicial)
+  const { items: itens, error, loading, reload } = useLibrary('/wishlist')
+  const [modal, setModal] = useState(false)
   const [erro, setErro] = useState('')
 
-  function handleChange(e) {
-    const { name, value } = e.target
-    setForm({ ...form, [name]: value })
-  }
-
-  function handleSubmit(e) {
-    e.preventDefault()
-
-    if (form.title.trim() === '' || form.artist.trim() === '') {
-      setErro('Informe o álbum e o artista.')
-      return
+  async function removerItem(id) {
+    try {
+      await api('/wishlist/' + id, { method: 'DELETE' })
+      setErro('')
+      reload()
+    } catch (err) {
+      setErro(err.message)
     }
-
-    setItens([{ ...form, id: Date.now() }, ...itens])
-    setForm(formInicial)
-    setErro('')
-  }
-
-  function removerItem(id) {
-    setItens(itens.filter((item) => item.id !== id))
   }
 
   return (
@@ -37,22 +25,13 @@ function Wishlist() {
       <Link to="/dashboard" className="wishlist__back">← Minha coleção</Link>
       <h1>Os próximos da estante</h1>
 
-      <form className="wishlist__form" onSubmit={handleSubmit}>
-        <input name="title" aria-label="Álbum" placeholder="Álbum"
-          value={form.title} onChange={handleChange} />
-        <input name="artist" aria-label="Artista" placeholder="Artista"
-          value={form.artist} onChange={handleChange} />
-        <select name="format" aria-label="Formato"
-          value={form.format} onChange={handleChange}>
-          <option value="Vinil">Vinil</option>
-          <option value="CD">CD</option>
-        </select>
-        <button type="submit">+ Adicionar</button>
-      </form>
-
+      <div className="wishlist__form">
+        <button onClick={() => setModal(true)}>+ Adicionar</button>
+      </div>
+      {modal && <AddItemModal wishlist onAdd={reload} onClose={() => setModal(false)} />}
       {erro && <p className="wishlist__error">{erro}</p>}
 
-      {itens.length === 0 ? (
+      {loading ? <p>Carregando…</p> : error ? <p role="alert">{error}</p> : itens.length === 0 ? (
         <p className="wishlist__empty">Sua lista está vazia.</p>
       ) : (
         <ul className="wishlist__list">

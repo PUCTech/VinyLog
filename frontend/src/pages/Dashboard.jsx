@@ -6,19 +6,15 @@ import StatCard from '../components/dashboard/StatCard'
 import AddItemModal from '../components/dashboard/AddItemModal'
 import DiscDetailModal from '../components/dashboard/DiscDetailModal'
 import { useOutletContext } from 'react-router-dom'
-import { mockDiscs } from '../data/mockDiscs'
+import useLibrary from '../helpers/useLibrary'
 
 function Dashboard() {
   const user = useOutletContext()
-  const [discos, setDiscos] = useState(mockDiscs)
+  const { items: discos, error, loading, reload } = useLibrary('/dashboard')
   const [modalAberto, setModalAberto] = useState(false)
   const [discoSelecionado, setDiscoSelecionado] = useState(null)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('Todos')
-
-  function adicionarDisco(novo) {
-    setDiscos([novo, ...discos])
-  }
 
   const filteredDiscs = discos.filter((disc) => {
     const text = search.toLowerCase()
@@ -81,7 +77,7 @@ function Dashboard() {
           <FilterTabs active={filter} onChange={setFilter} />
         </div>
 
-        {filteredDiscs.length === 0 ? (
+        {loading ? <p>Carregando coleção…</p> : error ? <p role="alert">{error} <button onClick={reload}>Tentar novamente</button></p> : filteredDiscs.length === 0 ? (
           <p style={{ color: 'var(--color-muted)' }}>Nenhum disco encontrado.</p>
         ) : (
           <div
@@ -105,7 +101,7 @@ function Dashboard() {
       {modalAberto && (
         <AddItemModal
           onClose={() => setModalAberto(false)}
-          onAdd={adicionarDisco}
+          onAdd={reload}
         />
       )}
 

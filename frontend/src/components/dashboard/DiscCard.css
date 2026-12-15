@@ -84,3 +84,9 @@
   background: #dcefe4;
   color: var(--color-primary);
 }
+.disc-card__cover img {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  object-fit: cover;
+}

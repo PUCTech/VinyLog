@@ -1,6 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request, Response, Header
 
-from app.auth import service
+from app.auth import service, refresh
+from app.auth.security import create_access_token
 from app.auth.dependencies import CurrentUser, SessionDep
 from app.auth.schemas import Login, PublicUser, Register, Token
 from app.models.entities.user import User
@@ -17,9 +18,11 @@ def register(data: Register, session: SessionDep) -> PublicUser:
 
 
 @router.post("/login")
-def login(data: Login, session: SessionDep) -> Token:
+def login(data: Login, session: SessionDep, request: Request, response: Response) -> Token:
     try:
-        return service.login(data, session)
+        user_id = service.login(data, session)
+        refresh.start(request, response, session, user_id)
+        return Token(access_token=create_access_token(user_id))
     except service.InvalidCredentials:
         raise HTTPException(401, "E-mail ou senha inválidos") from None
 
@@ -27,3 +30,18 @@ def login(data: Login, session: SessionDep) -> Token:
 @router.get("/me", response_model=PublicUser)
 def me(user: CurrentUser) -> User:
     return user
+
+
+@router.post("/refresh")
+def renew(request: Request, response: Response, session: SessionDep,
+          x_vinylog: str = Header(pattern="^1$")) -> Token:
+    return refresh.rotate(request, response, session)
+
+
+@router.post("/logout")
+def logout(request: Request, response: Response, session: SessionDep,
+           x_vinylog: str = Header(pattern="^1$")):
+    refresh.consume(request, session)
+    session.commit()
+    response.delete_cookie(refresh.COOKIE)
+    return {"ok": True}

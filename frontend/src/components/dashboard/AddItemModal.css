@@ -106,3 +106,20 @@
   color: #c0392b;
   font-size: 13px;
 }
+.release-row, .release-row button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.release-row { border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+.release-row button {
+  flex: 1;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.release-row small { display: block; color: #565656; margin-top: 4px; }
+.modal button:disabled { opacity: .55; cursor: default; }

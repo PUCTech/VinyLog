@@ -13,8 +13,14 @@ function AvatarMenu() {
     setAberto(false)
   }
 
-  function sair() {
-    logout()
+  const [error, setError] = useState('')
+  async function sair() {
+    try {
+      await logout()
+    } catch (err) {
+      setError(err.message)
+      return
+    }
     navigate('/', { replace: true })
   }
 
@@ -52,6 +58,7 @@ function AvatarMenu() {
               <button type="button" className="avatar-menu__item" onClick={sair}>
                 <LogOut size={18} /> Sair
               </button>
+              {error && <p role="alert">{error}</p>}
             </div>
           </nav>
         </>

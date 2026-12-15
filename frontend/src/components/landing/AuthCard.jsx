@@ -40,7 +40,7 @@ function AuthCard({ aba, setAba }) {
         setAba('entrar')
       }
       await login(email.trim(), senha)
-      navigate('/dashboard', { replace: true })
+      navigate('/explorar', { replace: true })
     } catch (error) {
       setErro(error.message)
     } finally {

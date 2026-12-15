@@ -1,12 +1,12 @@
+from uuid import UUID
 from datetime import datetime, timezone
 
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.auth.schemas import Login, PublicUser, Register, Token
+from app.auth.schemas import Login, PublicUser, Register
 from app.auth.security import (
-    create_access_token,
     hash_password,
     needs_password_upgrade,
     verify_password,
@@ -44,7 +44,7 @@ def register(data: Register, session: Session) -> PublicUser:
     return result
 
 
-def login(data: Login, session: Session) -> Token:
+def login(data: Login, session: Session) -> UUID:
     user = session.scalar(select(User).where(User.email == data.email.lower()))
     password = data.password.get_secret_value()
     valid = verify_password(password, user.password_hash if user else None)
@@ -63,4 +63,4 @@ def login(data: Login, session: Session) -> Token:
             session.rollback()
             raise InvalidCredentials
         session.commit()
-    return Token(access_token=create_access_token(user_id))
+    return user_id

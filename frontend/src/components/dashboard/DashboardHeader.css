@@ -44,3 +44,23 @@
   font-weight: 600;
   font-size: 14px;
 }
+.dashboard-header { flex-wrap: wrap; }
+.dashboard-header__search { min-width: 140px; }
+.dashboard-header__add { margin-left: auto; }
+.library-nav { display: flex; gap: 6px; }
+.library-nav a {
+  padding: 10px 14px;
+  border-radius: 24px;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.library-nav a:hover, .library-nav a.active { background: #dcefe4; }
+@media (max-width: 850px) {
+  .dashboard-header { padding: 12px; gap: 8px; }
+  .dashboard-header__logo { height: 30px; }
+  .dashboard-header__add { padding: 10px; font-size: 12px; }
+  .library-nav { order: 1; width: 100%; justify-content: center; }
+  .dashboard-header__search { order: 2; flex-basis: 100%; }
+}

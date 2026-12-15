@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom'
-import { mockDiscs } from '../data/mockDiscs'
+import useLibrary from '../helpers/useLibrary'
 import './Reviews.css'
 
 function Reviews() {
-  const resenhas = mockDiscs.filter((disc) => disc.review)
+  const { items, error, loading } = useLibrary('/dashboard')
+  const resenhas = [...new Map(items.filter(d => d.review).map(d => [d.album_id, d])).values()]
 
   return (
     <main className="reviews">
       <Link to="/dashboard">← Minha coleção</Link>
       <h1>Minhas resenhas</h1>
 
-      {resenhas.length === 0 ? (
+      {loading ? <p>Carregando…</p> : error ? <p role="alert">{error}</p> : resenhas.length === 0 ? (
         <p>Você ainda não escreveu nenhuma resenha.</p>
       ) : (
         resenhas.map((disc) => (

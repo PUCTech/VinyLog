@@ -1,113 +1,108 @@
 import { useState } from 'react'
+import { api } from '../../helpers/api'
 import './AddItemModal.css'
 
-const formInicial = {
-  title: '',
-  artist: '',
-  year: '',
-  label: '',
-  format: 'Vinil',
-  rating: 0,
-  review: '',
-}
+function AddItemModal({ onClose, onAdd, wishlist = false, initialRelease = null }) {
+  const [q, setQuery] = useState('')
+  const [format, setFormat] = useState('Vinyl')
+  const [results, setResults] = useState(null)
+  const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState(initialRelease)
+  const [rating, setRating] = useState(0)
+  const [review, setReview] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
-function AddItemModal({ onClose, onAdd }) {
-  const [form, setForm] = useState(formInicial)
-  const [erro, setErro] = useState('')
-
-  function handleChange(e) {
-    const { name, value } = e.target
-    setForm({ ...form, [name]: value })
+  async function run(action) {
+    setBusy(true)
+    setError('')
+    try {
+      await action()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
-  function handleSubmit(e) {
-    e.preventDefault()
-
-    if (form.title.trim() === '' || form.artist.trim() === '') {
-      setErro('Informe o álbum e o artista.')
-      return
-    }
-
-    onAdd({
-      ...form,
-      id: Date.now(),
-      year: Number(form.year) || null,
-      favorite: false,
+  function search(number) {
+    run(async () => {
+      const params = new URLSearchParams({ q: q.trim(), format, page: number })
+      setResults(await api('/discogs/search?' + params))
+      setPage(number)
     })
-    onClose()
+  }
+
+  function save() {
+    run(async () => {
+      await api('/library', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ release_id: selected.id, rating, review,
+          destination: wishlist ? 'wishlist' : 'collection' }),
+      })
+      onAdd()
+      onClose()
+    })
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="modal-close" onClick={onClose}>×</button>
-
-        <h2>Adicionar item à coleção</h2>
-
-        <form onSubmit={handleSubmit}>
-          <label>
-            Álbum
-            <input name="title" placeholder="Ex.: Clube da Esquina"
-              value={form.title} onChange={handleChange} />
-          </label>
-
-          <label>
-            Artista
-            <input name="artist" placeholder="Ex.: Milton Nascimento & Lô Borges"
-              value={form.artist} onChange={handleChange} />
-          </label>
-
-          <div className="modal-row">
-            <label>
-              Ano
-              <input name="year" type="number" placeholder="1972"
-                value={form.year} onChange={handleChange} />
+    <div className="modal-overlay" onClick={() => !busy && onClose()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label="Adicionar disco"
+        onClick={e => e.stopPropagation()}>
+        <button disabled={busy} className="modal-close" aria-label="Fechar" onClick={onClose}>×</button>
+        <h2>{wishlist ? 'Lista de desejos' : 'Adicionar à coleção'}</h2>
+        <form onSubmit={e => { e.preventDefault(); if (!busy) selected ? save() : search(1) }}>
+          {!selected ? <>
+            <label>Álbum, artista ou código de barras
+              <input required maxLength={150} disabled={busy} value={q}
+                onChange={e => { setQuery(e.target.value); setResults(null) }} />
             </label>
-            <label>
-              Gravadora
-              <input name="label" placeholder="Ex.: EMI-Odeon"
-                value={form.label} onChange={handleChange} />
-            </label>
-          </div>
-
-          <div className="modal-field">
-            <span>Formato</span>
             <div className="modal-row">
-              <button type="button"
-                className={form.format === 'Vinil' ? 'format active' : 'format'}
-                onClick={() => setForm({ ...form, format: 'Vinil' })}>
-                Vinil
-              </button>
-              <button type="button"
-                className={form.format === 'CD' ? 'format active' : 'format'}
-                onClick={() => setForm({ ...form, format: 'CD' })}>
-                CD
-              </button>
-            </div>
-          </div>
-
-          <div className="modal-field">
-            <span>Classificação</span>
-            <div className="stars-input">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button type="button" key={n}
-                  onClick={() => setForm({ ...form, rating: n })}>
-                  {n <= form.rating ? '★' : '☆'}
-                </button>
+              {['Vinyl', 'CD'].map(f => (
+                <button key={f} type="button" disabled={busy}
+                  className={format === f ? 'format active' : 'format'}
+                  onClick={() => { setFormat(f); setResults(null) }}>{f === 'Vinyl' ? 'Vinil' : f}</button>
               ))}
             </div>
-          </div>
-
-          <label>
-            Resenha
-            <textarea name="review" rows="3"
-              placeholder="Escreva o que aquele álbum significa pra você."
-              value={form.review} onChange={handleChange} />
-          </label>
-
-          {erro && <p className="modal-error">{erro}</p>}
-
-          <button type="submit" className="modal-submit">Adicionar à coleção</button>
+            <button className="modal-submit" disabled={busy || !q.trim()}>Buscar discos</button>
+            {results?.results.length === 0 && <p>Nenhuma edição encontrada.</p>}
+            {results?.results.map(item => (
+              <div key={item.id} className="release-row">
+                <button type="button" disabled={busy} onClick={() => run(async () =>
+                  setSelected(await api('/discogs/releases/' + item.id)))}>
+                  {item.thumb && <img src={item.thumb} alt="" width="52" height="52" />}
+                  <span>{item.title}<small>{[item.year, item.country, item.catno].filter(Boolean).join(' · ')}</small></span>
+                </button>
+              </div>
+            ))}
+            {results?.pages > 1 && <div className="modal-row">
+              <button type="button" className="format" disabled={busy || page === 1} onClick={() => search(page - 1)}>Anterior</button>
+              <span>{page} / {results.pages}</span>
+              <button type="button" className="format" disabled={busy || page === results.pages} onClick={() => search(page + 1)}>Próxima</button>
+            </div>}
+          </> : <>
+            <button type="button" className="format" disabled={busy}
+              onClick={() => { if (initialRelease) return onClose(); setSelected(null); setError(''); setRating(0); setReview('') }}>← Resultados</button>
+            {selected.cover && <img src={selected.cover} alt="" width="120" />}
+            <strong>{selected.title}</strong>
+            <span>{selected.artists.map(a => a.name).join(', ')} · {selected.year} · {selected.format === 'Vinyl' ? 'Vinil' : 'CD'}</span>
+            <details><summary>Faixas ({selected.tracks.length})</summary>
+              <ol>{selected.tracks.map((track, i) => <li key={i}>{track}</li>)}</ol>
+            </details>
+            {!wishlist && <>
+              <div className="stars-input">
+                {[1, 2, 3, 4, 5].map(n => <button type="button" key={n} aria-label={n + ' estrelas'}
+                  onClick={() => setRating(n === rating ? 0 : n)}>{n <= rating ? '★' : '☆'}</button>)}
+              </div>
+              <label>Resenha opcional (requer nota)
+                <textarea rows="3" maxLength={5000} value={review} onChange={e => setReview(e.target.value)} />
+              </label>
+            </>}
+            <button className="modal-submit" disabled={busy}>{wishlist ? 'Adicionar à lista' : 'Adicionar à coleção'}</button>
+          </>}
+          {busy && <span role="status">Aguarde…</span>}
+          {error && <p className="modal-error" role="alert">{error}</p>}
         </form>
       </div>
     </div>

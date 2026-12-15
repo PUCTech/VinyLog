@@ -8,7 +8,7 @@ from datetime import datetime
 class Wishlist(Base):
     __tablename__ = "wishlists"
 
-    __table_args__ = (UniqueConstraint("user_id", "edition_id", name="unique_user_album_review"), )
+    __table_args__ = (UniqueConstraint("user_id", "edition_id", name="unique_wishlist_user_edition"), )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, server_default=func.gen_random_uuid())
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable= False)
