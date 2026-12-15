@@ -1,3 +1,4 @@
+from uuid import UUID
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, StringConstraints
@@ -17,7 +18,7 @@ class Register(Login):
 
 class PublicUser(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: int
+    id: UUID
     name: str
     email: str
 

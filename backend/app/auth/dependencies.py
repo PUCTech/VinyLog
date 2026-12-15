@@ -1,3 +1,4 @@
+from uuid import UUID
 from typing import Annotated
 
 import jwt
@@ -22,7 +23,7 @@ def get_user(
         raise error
     try:
         claims = decode_access_token(credentials.credentials)
-        user_id = int(claims["sub"])
+        user_id = UUID(claims["sub"])
     except (jwt.InvalidTokenError, ValueError, TypeError, OverflowError):
         raise error from None
     user = session.get(User, user_id)

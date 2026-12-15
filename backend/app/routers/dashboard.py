@@ -1,3 +1,4 @@
+from uuid import UUID
 from pydantic import BaseModel, Field
 from typing import Literal
 from fastapi import APIRouter
@@ -6,7 +7,7 @@ from app.auth.dependencies import CurrentUser
 
 
 class CollectionItem(BaseModel):
-    id: int
+    id: UUID
     title: str
     artist: str
     year: int | None

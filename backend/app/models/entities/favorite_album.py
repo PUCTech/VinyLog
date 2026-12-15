@@ -1,3 +1,5 @@
+from uuid import UUID
+from sqlalchemy import func
 from app.models.db.connection import Base
 from sqlalchemy import ForeignKey, UniqueConstraint, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
@@ -8,8 +10,8 @@ class FavoriteAlbums(Base):
 
     __table_args__ = (UniqueConstraint("user_id", "album_id", name="unique_user_album"), )
 
-    id: Mapped[int] = mapped_column(primary_key= True)
-    album_id: Mapped[int] = mapped_column(ForeignKey("albums.id"), nullable= False)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable= False)
+    id: Mapped[UUID] = mapped_column(primary_key=True, server_default=func.gen_random_uuid())
+    album_id: Mapped[UUID] = mapped_column(ForeignKey("albums.id"), nullable= False)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable= False)
     created_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable= True)
     updated_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable= True)

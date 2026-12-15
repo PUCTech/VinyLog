@@ -1,3 +1,4 @@
+from uuid import UUID
 import hmac
 from datetime import datetime, timedelta, timezone
 
@@ -46,7 +47,7 @@ def verify_password(password: str, stored_hash: str | None) -> bool:
         return False
 
 
-def create_access_token(user_id: int) -> str:
+def create_access_token(user_id: UUID) -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode(
         {"sub": str(user_id), "iat": now, "exp": now + ACCESS_TTL,
@@ -65,9 +66,8 @@ def decode_access_token(token: str) -> dict[str, str | int]:
         audience=AUDIENCE,
         options={"require": ["sub", "iat", "exp", "iss", "aud"]},
     )
-    subject = claims["sub"]
-    if not isinstance(subject, str) or not subject.isascii() or not subject.isdecimal():
-        raise jwt.InvalidTokenError("Invalid subject")
-    if not 0 < int(subject) <= 2_147_483_647:
-        raise jwt.InvalidTokenError("Invalid user id")
+    try:
+        UUID(claims["sub"])
+    except (ValueError, TypeError, AttributeError):
+        raise jwt.InvalidTokenError("Invalid user id") from None
     return claims
