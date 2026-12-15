@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DashboardHeader from "../components/dashboard/DashboardHeader";
+import './Dashboard.css'
 import DiscCard from '../components/dashboard/DiscCard'
 import FilterTabs from '../components/dashboard/FilterTabs'
 import StatCard from '../components/dashboard/StatCard'
@@ -38,13 +39,14 @@ function Dashboard() {
 
   return (
     <div>
-      <DashboardHeader
-        search={search}
-        onSearchChange={setSearch}
-        onAddClick={() => setModalAberto(true)}
-      />
+      <DashboardHeader search={search} onSearchChange={setSearch} />
       <main style={{ padding: '32px' }}>
-        <h1>Sua coleção, {user.name}</h1>
+        <div className="collection-heading">
+          <h1>Sua coleção, {user.name}</h1>
+          <button type="button" onClick={() => setModalAberto(true)}>
+            + Adicionar Disco
+          </button>
+        </div>
 
         <div
           style={{

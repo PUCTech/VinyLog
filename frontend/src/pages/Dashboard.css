@@ -1,0 +1,22 @@
+.collection-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.collection-heading h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.collection-heading button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}

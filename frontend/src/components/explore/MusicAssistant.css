@@ -1,0 +1,48 @@
+.music-assistant {
+  margin: 24px 0;
+  padding: clamp(16px, 3vw, 26px);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+.assistant-greeting, .music-assistant form, .assistant-release, .assistant-release button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.assistant-greeting strong { flex: 1; font-size: 18px; }
+.assistant-greeting button { text-decoration: underline; font-size: 13px; }
+.music-assistant form {
+  margin: 16px 0 8px;
+  padding: 6px 6px 6px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 28px;
+  background: white;
+}
+.music-assistant form:focus-within { outline: 2px solid var(--color-primary); }
+.music-assistant input { flex: 1; min-width: 0; font: inherit; border: 0; outline: none; }
+.music-assistant form button, .assistant-release button {
+  border-radius: 20px;
+  background: var(--color-primary);
+  color: white;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.music-assistant form button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; }
+.music-assistant form button:disabled { opacity: .55; cursor: default; }
+.music-assistant small, .assistant-release a { color: #476961; font-size: 12px; }
+.assistant-log { position: relative; max-height: min(52vh, 480px); overflow-y: auto; margin-top: 14px; }
+.assistant-turn { display: grid; gap: 12px; padding: 8px 6px; line-height: 1.5; white-space: pre-line; }
+.assistant-turn p { justify-self: end; margin: 0; padding: 8px 16px; background: #dcefe4; border-radius: 16px 16px 2px; }
+.assistant-release { background: white; padding: 12px; border-radius: 14px; flex-wrap: wrap; }
+.assistant-release div { flex: 1 1 160px; min-width: 0; display: grid; }
+.assistant-release img { border-radius: 6px; }
+.assistant-release button:disabled { background: #dcefe4; color: var(--color-primary); cursor: default; }
+.music-assistant [role="alert"] { color: #922d23; }
+@media (max-width: 540px) {
+  .assistant-release button { width: 100%; justify-content: center; }
+  .assistant-greeting { flex-wrap: wrap; }
+  .assistant-greeting strong { flex-basis: 75%; font-size: 16px; }
+}

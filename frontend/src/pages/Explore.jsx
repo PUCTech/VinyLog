@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import DashboardHeader from '../components/dashboard/DashboardHeader'
 import AddItemModal from '../components/dashboard/AddItemModal'
+import MusicAssistant from '../components/explore/MusicAssistant'
 import Recommendations from '../components/explore/Recommendations'
 import './Explore.css'
 
@@ -25,9 +26,10 @@ export default function Explore() {
 
   return (
     <>
-      <DashboardHeader onAddClick={() => setModal({})} />
+      <DashboardHeader />
       <main className="explore">
         <h1>Explorar</h1>
+        <MusicAssistant />
         <p>Descubra discos populares entre colecionadores.</p>
         <div className="explore-genres" role="group" aria-label="Gênero musical">
           {Object.entries(genres).map(([value, label]) => (

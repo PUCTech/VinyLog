@@ -14,6 +14,8 @@ class VinyLogSettings(BaseSettings):
     app_name: str = "Vinylog"
     password_pepper: SecretStr = Field(min_length=32)
     jwt_secret: SecretStr = Field(min_length=32)
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = Field(default="gemini-3.1-flash-lite", pattern=r"^[a-z0-9.-]+$")
     discogs_token: SecretStr | None = None
     discogs_base_url: str = "https://api.discogs.com"
     discogs_user_agent: str = "VinyLog/1.0"
