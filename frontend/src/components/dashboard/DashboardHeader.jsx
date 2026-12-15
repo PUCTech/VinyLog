@@ -1,8 +1,9 @@
-import logo from '../assets/images/logo.png'
-import { mockUser } from '../data/mockDiscs'
+import logo from "../../assets/images/logo.png";
+import { mockUser } from "../../data/mockDiscs";
 import './DashboardHeader.css'
+import AvatarMenu from './AvatarMenu'
 
-function DashboardHeader({ search, onSearchChange }) {
+function DashboardHeader({ onAddClick, search, onSearchChange }) {
   return (
     <header className="dashboard-header">
       <img src={logo} alt="VinyLog" className="dashboard-header__logo" />
@@ -15,13 +16,14 @@ function DashboardHeader({ search, onSearchChange }) {
         onChange={(e) => onSearchChange(e.target.value)}
       />
 
-      <button type="button" className="dashboard-header__add">
+      <button type="button" className="dashboard-header__add" onClick={onAddClick}>
         + Adicionar Disco
       </button>
 
-      <div className="dashboard-header__avatar">{mockUser.initials}</div>
+      <AvatarMenu />
     </header>
   )
 }
+
 
 export default DashboardHeader

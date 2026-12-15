@@ -1,0 +1,37 @@
+.review-card {
+  position: absolute;
+  bottom: 12px;
+  left: -45px;
+  width: 180px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.review-card h4 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.review-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #55605d;
+}
+
+.review-card .stars {
+  margin: 6px 0;
+  font-size: 13px;
+  color: #c0803a;
+}
+
+@media (max-width: 768px) {
+  .review-card {
+    left: -40px;
+    bottom: -45px;
+    width: 170px;
+    height: 155px;
+  }
+}
