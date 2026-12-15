@@ -1,3 +1,5 @@
+from threading import BoundedSemaphore, Lock
+from time import monotonic
 from typing import Literal
 
 import httpx
@@ -67,6 +69,13 @@ def details(user: CurrentUser, session: SessionDep, release_id: int):
     return release(release_id)
 
 
+# Only cache public catalog data, never the user's collection or Discogs user_data.
+_feed_slots = BoundedSemaphore(3)
+_feed_cache = {}
+_feed_locks = {}
+_feed_guard = Lock()
+
+
 @router.get("/recommendations")
 def recommendations(
     user: CurrentUser, session: SessionDep,
@@ -75,9 +84,25 @@ def recommendations(
     page: int = Query(1, ge=1, le=100),
 ):
     session.rollback()
+    if page != 1:
+        return recommendation_page(genre, page)
+    # One first page per supported genre, shared by concurrent requests.
+    with _feed_guard:
+        lock = _feed_locks.setdefault(genre, Lock())
+    with lock:
+        cached = _feed_cache.get(genre)
+        if cached and cached[0] > monotonic():
+            return cached[1]
+        result = recommendation_page(genre, page)
+        _feed_cache[genre] = (monotonic() + 600, result)
+        return result
+
+
+def recommendation_page(genre, page):
     params = {"genre": genre} if genre else {}
-    data = fetch("/database/search", type="release", sort="have", sort_order="desc",
-                 per_page=60, page=page, **params)
+    with _feed_slots:
+        data = fetch("/database/search", type="release", sort="have", sort_order="desc",
+                     per_page=60, page=page, **params)
     seen = set()
     items = []
     for row in data["results"]:
@@ -88,10 +113,10 @@ def recommendations(
         seen.add(key)
         artist, _, title = row["title"].partition(" - ")
         items.append({
-            "id": row["id"], "artist": artist if title else "",
+            "id": row["id"], "master_id": row.get("master_id"), "artist": artist if title else "",
             "title": title or row["title"], "year": row.get("year"),
             "format": medium, "cover": row.get("cover_image") or row.get("thumb"),
         })
         if len(items) == 12:
             break
-    return {"items": items}
+    return {"items": items, "has_more": page < min(100, data["pagination"]["pages"])}

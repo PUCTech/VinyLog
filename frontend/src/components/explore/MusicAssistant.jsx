@@ -1,3 +1,4 @@
+import LoadingBar from '../LoadingBar'
 import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { ArrowUp, AudioLines, Check, Plus } from 'lucide-react'
@@ -9,15 +10,14 @@ function ReleaseOption({ release, saved, saving, onAdd }) {
     <div className="assistant-release">
       {release.thumb && <img src={release.thumb} alt="" width="52" height="52" />}
       <div>
-        <strong>{release.title}</strong>
-        <small>{[release.medium, release.year && `edição de ${release.year}`, release.country, release.catno].filter(Boolean).join(' · ')}</small>
         <a href={'https://www.discogs.com/release/' + release.id} target="_blank" rel="noreferrer">
-          Data provided by Discogs
+          <strong>{release.title}</strong>
         </a>
+        <small>{[release.medium, release.year && `edição de ${release.year}`, release.country, release.catno].filter(Boolean).join(' · ')}</small>
       </div>
       <button type="button" disabled={saved || saving !== null} onClick={() => onAdd(release.id)}>
         {saved ? <Check size={16} /> : <Plus size={16} />}
-        {saved ? 'Na coleção' : saving === release.id ? 'Salvando…' : 'Adicionar à coleção'}
+        {saved ? 'Na coleção' : saving === release.id ? <LoadingBar compact label="Salvando disco" /> : 'Adicionar à coleção'}
       </button>
     </div>
   )
@@ -94,7 +94,7 @@ export default function MusicAssistant() {
         {turns.map((turn, index) => (
           <div key={index} className="assistant-turn">
             <p>{turn.message}</p>
-            <div>{turn.reply || 'Consultando…'}</div>
+            <div>{turn.reply || <LoadingBar label="Consultando o assistente" />}</div>
             {turn.releases?.map(release => (
               <ReleaseOption key={release.id} release={release} saved={saved.includes(release.id)}
                 saving={saving} onAdd={add} />
@@ -104,12 +104,17 @@ export default function MusicAssistant() {
       </div>}
       {error && <p role="alert">{error}</p>}
       <form onSubmit={send}>
-        <input aria-label="Pergunte sobre músicas e discos" placeholder="Pergunte sobre música ou procure um disco…"
+        <input aria-label="Pergunte sobre músicas e discos" placeholder="Pergunte sobre um disco…"
           maxLength={600} value={input} readOnly={busy} onChange={e => setInput(e.target.value)} />
         <button type="submit" disabled={busy || !input.trim()} aria-label="Enviar mensagem">
           <ArrowUp size={21} />
         </button>
       </form>
+      {turns.some(turn => turn.releases?.length) && (
+        <footer className="assistant-credit" lang="en">
+          Data provided by <a href="https://www.discogs.com/" target="_blank" rel="noreferrer">Discogs</a>.
+        </footer>
+      )}
     </section>
   )
 }

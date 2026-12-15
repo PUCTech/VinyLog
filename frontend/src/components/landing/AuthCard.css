@@ -1,16 +1,17 @@
 .auth {
-  padding: 80px 5%;
+  padding: 64px 5%;
+  background: #f4f4f4;
   display: flex;
   justify-content: center;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 380px;
-  padding: 24px;
+  max-width: 420px;
+  padding: 32px;
   background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 4px 24px #0000000d;
 }
 
 .auth-tabs {
@@ -74,8 +75,9 @@
   padding: 12px;
   border: none;
   border-radius: 8px;
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--color-mint);
+  color: #101010;
+  font-weight: bold;
   font-size: 15px;
   cursor: pointer;
 }
@@ -89,6 +91,6 @@
 .auth-forgot {
   text-align: center;
   font-size: 13px;
-  color: #c0803a;
+  color: var(--green-ink);
   text-decoration: none;
 }

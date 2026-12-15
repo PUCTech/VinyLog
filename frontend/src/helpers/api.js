@@ -1,4 +1,4 @@
-const base = import.meta.env.VITE_API_URL || '/api'
+const base = import.meta.env?.VITE_API_URL || '/api'
 let access = null
 let pendingRefresh
 const channel = typeof window !== 'undefined' && window.BroadcastChannel

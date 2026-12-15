@@ -1,3 +1,4 @@
+import LoadingBar from '../LoadingBar'
 import { useState } from 'react'
 import { api } from '../../helpers/api'
 import './AddItemModal.css'
@@ -101,7 +102,7 @@ function AddItemModal({ onClose, onAdd, wishlist = false, initialRelease = null 
             </>}
             <button className="modal-submit" disabled={busy}>{wishlist ? 'Adicionar à lista' : 'Adicionar à coleção'}</button>
           </>}
-          {busy && <span role="status">Aguarde…</span>}
+          {busy && <LoadingBar label="Processando disco" />}
           {error && <p className="modal-error" role="alert">{error}</p>}
         </form>
       </div>

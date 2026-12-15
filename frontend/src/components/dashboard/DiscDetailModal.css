@@ -55,7 +55,7 @@
 }
 
 .detail-badge--cd {
-  background: #c0803a;
+  background: var(--green-ink);
 }
 
 .detail-modal h3 {
@@ -70,7 +70,7 @@
 }
 
 .detail-stars {
-  color: #c0803a;
+  color: var(--green-ink);
   font-size: 20px;
   margin-bottom: 6px;
 }

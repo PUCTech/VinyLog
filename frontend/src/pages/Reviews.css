@@ -23,5 +23,5 @@
 }
 
 .reviews__stars {
-  color: #c0803a;
+  color: var(--green-ink);
 }

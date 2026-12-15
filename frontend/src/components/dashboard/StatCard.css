@@ -3,13 +3,13 @@
   flex-direction: column;
   gap: 4px;
   padding: 20px 24px;
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border-radius: 6px;
+  background: #141414;
+
 }
 
 .stat-card__label {
-  color: var(--color-muted);
+  color: var(--color-mint);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -18,10 +18,10 @@
 
 .stat-card__value {
   font-size: 28px;
-  color: var(--color-text);
+  color: white;
 }
 
 .stat-card__caption {
-  color: var(--color-muted);
+  color: #bbb;
   font-size: 13px;
 }

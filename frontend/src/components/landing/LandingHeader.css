@@ -1,33 +1,11 @@
-.landing-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 24px 10%;
-}
-
-.landing-logo {
-  height: 40px;
-}
-
+.landing-header { display: flex; align-items: center; justify-content: space-between; }
 .landing-login-btn {
-  padding: 8px 20px;
-  border: 1px solid #d9dedc;
-  border-radius: 999px;
-  color: #2f3b38;
-  text-decoration: none;
+  padding: 10px 26px;
+  border: 1px solid #777;
+  border-radius: 32px;
+  color: white;
   font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
 }
-
-.landing-login-btn:hover {
-  background: transparent;
-}
-
-@media (max-width: 768px) {
-  .landing-header {
-    padding: 16px 5%;
-  }
-
-  .landing-logo {
-    height: 32px;
-  }
-}
+.landing-login-btn:hover { background: white; color: #111; }

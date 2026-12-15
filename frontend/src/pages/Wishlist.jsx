@@ -1,3 +1,5 @@
+import LoadingBar from '../components/LoadingBar'
+import DashboardHeader from '../components/dashboard/DashboardHeader'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import useLibrary from '../helpers/useLibrary'
@@ -21,35 +23,38 @@ function Wishlist() {
   }
 
   return (
-    <main className="wishlist">
-      <Link to="/dashboard" className="wishlist__back">← Minha coleção</Link>
-      <h1>Os próximos da estante</h1>
+    <>
+      <DashboardHeader />
+      <main className="wishlist">
+        <Link to="/dashboard" className="wishlist__back">← Minha coleção</Link>
+        <h1>Os próximos da estante</h1>
 
-      <div className="wishlist__form">
-        <button onClick={() => setModal(true)}>+ Adicionar</button>
-      </div>
-      {modal && <AddItemModal wishlist onAdd={reload} onClose={() => setModal(false)} />}
-      {erro && <p className="wishlist__error">{erro}</p>}
+        <div className="wishlist__form">
+          <button onClick={() => setModal(true)}>+ Adicionar</button>
+        </div>
+        {modal && <AddItemModal wishlist onAdd={reload} onClose={() => setModal(false)} />}
+        {erro && <p className="wishlist__error">{erro}</p>}
 
-      {loading ? <p>Carregando…</p> : error ? <p role="alert">{error}</p> : itens.length === 0 ? (
-        <p className="wishlist__empty">Sua lista está vazia.</p>
-      ) : (
-        <ul className="wishlist__list">
-          {itens.map((item) => (
-            <li key={item.id} className="wishlist__item">
-              <div>
-                <h2>{item.title}</h2>
-                <p>{item.artist} · {item.format}</p>
-              </div>
-              <button type="button" onClick={() => removerItem(item.id)}
-                aria-label={`Remover ${item.title}`}>
-                🗑️
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+        {loading ? <LoadingBar label="Carregando lista de desejos" /> : error ? <p role="alert">{error}</p> : itens.length === 0 ? (
+          <p className="wishlist__empty">Sua lista está vazia.</p>
+        ) : (
+          <ul className="wishlist__list">
+            {itens.map((item) => (
+              <li key={item.id} className="wishlist__item">
+                <div>
+                  <h2>{item.title}</h2>
+                  <p>{item.artist} · {item.format}</p>
+                </div>
+                <button type="button" onClick={() => removerItem(item.id)}
+                  aria-label={`Remover ${item.title}`}>
+                  🗑️
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+    </>
   )
 }
 

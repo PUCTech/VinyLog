@@ -14,8 +14,8 @@
   gap: 20px;
   padding: 24px 32px;
   border-top: 1px solid var(--color-border);
-  background: var(--color-bg);
-  color: var(--color-primary);
+  background: #101010;
+  color: white;
   font-size: 14px;
 }
 
@@ -27,7 +27,7 @@
   gap: 8px;
 }
 
-.dashboard-footer__brand { font-weight: 700; }
+.dashboard-footer__brand { font-weight: 700; color: var(--color-mint); }
 
 .dashboard-footer nav {
   flex-wrap: wrap;
@@ -45,6 +45,7 @@
 .dashboard-footer a[aria-current="page"] {
   text-decoration: underline;
   text-underline-offset: 5px;
+  text-decoration-color: var(--color-mint);
 }
 
 @media (max-width: 900px) {
@@ -60,7 +61,7 @@
   text-align: center;
   font-size: 12px;
   line-height: 1.5;
-  color: #526761;
+  color: #aaa;
 }
 
 .dashboard-footer__notice a {

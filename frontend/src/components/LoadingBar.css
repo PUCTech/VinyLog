@@ -1,0 +1,51 @@
+.loading-bar {
+  display: block;
+  width: min(100%, 360px);
+  height: 5px;
+  margin: 28px auto;
+  border-radius: 99px;
+  background: #8884;
+  overflow: hidden;
+}
+
+.loading-bar--compact {
+  width: min(100%, 120px);
+  min-width: 60px;
+  margin: 7px auto;
+  height: 4px;
+}
+
+.loading-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0b9447, var(--color-mint));
+  transform-origin: left;
+  transition: transform .32s ease-out;
+}
+
+.loading-bar:not([aria-valuenow]) > span {
+  animation: loading-fill 1.8s ease-in-out infinite;
+}
+
+@keyframes loading-fill {
+  0% { transform: scaleX(0); }
+  75% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar > span { transition: none; }
+  .loading-bar:not([aria-valuenow]) > span { animation: none; transform: scaleX(.5); }
+}
+
+.explore-catalog > .loading-bar {
+  width: 100%;
+  margin: 0;
+  transition: opacity .2s .35s;
+}
+.explore-catalog > .loading-bar[aria-valuenow="100"] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s .35s, visibility 0s .55s;
+}

@@ -1,20 +1,121 @@
-.explore { max-width: 1320px; margin: auto; padding: clamp(16px, 4vw, 44px); }
-.explore h1 { margin: 0; font-size: clamp(32px, 4vw, 46px); color: var(--color-primary); }
-.explore button { font: inherit; color: inherit; border: 0; background: transparent; cursor: pointer; }
-.explore button:disabled { cursor: wait; }
-.explore-genres { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
-.explore-genres button { padding: 9px 16px; border-radius: 24px; background: white; font-size: 14px; font-weight: 600; }
-.explore-genres button:hover { background: var(--color-mint); }
-.explore-genres button[aria-pressed=true] { background: var(--color-primary); color: white; }
-.explore-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 185px), 1fr)); gap: 18px; }
-.explore-grid article { position: relative; background: white; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; overflow-wrap: anywhere; }
-.explore-grid article:hover { box-shadow: 0 6px 18px #214f451a; }
-.explore .explore-release { text-align: left; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; }
-.explore-cover { aspect-ratio: 1; background: #dcefe4; display: grid; place-items: center; position: relative; overflow: hidden; border-radius: 12px; margin-bottom: 8px; }
-.explore-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.explore .explore-heart { position: absolute; top: 20px; right: 20px; background: white; border-radius: 50%; padding: 9px; display: grid; }
-.explore-heart:hover { color: #ad3249; }
-@media (max-width: 480px) {
-  .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .explore-grid article { padding: 8px; font-size: 14px; }
+.explore { padding-bottom: 48px; }
+.explore-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  align-items: center;
+  gap: 6%;
+  background: #101010;
+  color: white;
+  padding: 36px var(--gutter) 42px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
+.explore-intro .vinyl-disc {
+  position: absolute;
+  z-index: -1;
+  right: var(--gutter);
+  width: min(38vw, 510px);
+  top: 50%;
+  transform: translate(10%, -50%) rotate(14deg);
+}
+.explore h1, .collection-heading h1, .wishlist h1, .reviews h1 {
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -.055em;
+}
+.explore h1 { margin: 10px 0 22px; }
+.explore-catalog { padding: 36px var(--gutter) 0; }
+.explore-catalog h2 { margin: 0; font-size: clamp(24px, 2.5vw, 34px); }
+.explore-catalog h2::before, .collection-catalog h2::before {
+  content: "";
+  display: inline-block;
+  height: .8em;
+  width: 6px;
+  transform: skewX(-14deg);
+  margin-right: 12px;
+  background: var(--color-mint);
+}
+.explore :where(button) { font: inherit; color: inherit; border: 0; background: transparent; cursor: pointer; }
+.explore button:disabled { cursor: wait; }
+.explore-genres { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 26px; }
+.explore-genres button {
+  padding: 9px 16px;
+  border-radius: 24px;
+  border: 1px solid var(--color-border);
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+.explore-genres button:hover { border-color: #111; }
+.explore-genres button[aria-pressed=true] { background: #111; color: white; border-color: #111; }
+.explore-genres button[aria-pressed=true]::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-mint);
+  margin: 0 7px 2px 0;
+}
+.explore-grid, .collection-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+.explore-grid article { position: relative; overflow-wrap: anywhere; }
+.explore-release { text-align: left; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; }
+.explore-release strong { font-size: 17px; letter-spacing: -.025em; }
+.explore-release small { color: var(--color-muted); }
+.explore-cover, .disc-card__cover {
+  aspect-ratio: 1;
+  background: #eee;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 3px 9px #0002;
+}
+.explore-cover { display: grid; place-items: center; margin-bottom: 10px; }
+.explore-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.explore-heart { position: absolute; top: 9px; right: 9px; background: #111e; color: white; border-radius: 50%; padding: 9px; display: grid; }
+.explore-heart:hover { background: var(--color-mint); color: #101010; }
+@media (prefers-reduced-motion: no-preference) {
+  .explore-cover img, .disc-card__cover img { transition: transform .25s; }
+  .explore-release:hover img, .disc-card:hover img { transform: scale(1.04); }
+}
+@media (max-width: 1150px) { .explore-grid, .collection-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 800px) {
+  .explore-grid, .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 14px; }
+  .explore-intro { grid-template-columns: minmax(0, 1fr); padding-block: 28px; }
+  .explore-intro .vinyl-disc { width: 190px; top: 0; right: -20px; transform: translateY(-40%) rotate(14deg); }
+  .explore h1 { margin-bottom: 38px; }
+  .explore-genres button { padding: 8px 12px; font-size: 13px; }
+}
+@media (max-width: 580px) {
+  .explore-grid, .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .explore-release { font-size: 14px; }
+  .explore-release strong { font-size: 16px; }
+}
+
+.feed-section {
+  padding: 26px 0 34px;
+  border-top: 1px solid var(--color-border);
+  scroll-margin-top: 12px;
+}
+.feed-heading, .feed-actions, .feed-section button:not(.explore-release, .explore-heart) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.feed-heading { justify-content: space-between; margin-bottom: 18px; }
+.feed-heading h3 { margin: 0; font-size: clamp(22px, 2vw, 28px); }
+.feed-actions { justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+.feed-section button:not(.explore-release, .explore-heart) {
+  border-radius: 24px;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #f2f2f2;
+}
+.feed-section button:not(.explore-release, .explore-heart):hover { background: var(--color-mint); }
+.feed-loading span { aspect-ratio: 1; background: #eee; border-radius: 4px; margin-bottom: 76px; }

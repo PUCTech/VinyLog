@@ -1,3 +1,4 @@
+import LoadingBar from '../LoadingBar'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { login, register } from '../../helpers/api'
@@ -107,7 +108,7 @@ function AuthCard({ aba, setAba }) {
           {erro && <p role="alert" className="auth-error">{erro}</p>}
 
           <button type="submit" disabled={loading} className="auth-submit">
-            {loading ? 'Aguarde…' : aba === 'criar' ? 'Criar conta' : 'Entrar'}
+            {loading ? <LoadingBar compact label="Autenticando" /> : aba === 'criar' ? 'Criar conta' : 'Entrar'}
           </button>
 
           {aba === 'entrar' && (

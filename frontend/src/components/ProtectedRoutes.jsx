@@ -1,3 +1,4 @@
+import LoadingBar from './LoadingBar'
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import DashboardFooter from './dashboard/DashboardFooter'
@@ -24,7 +25,7 @@ export default function ProtectedRoutes() {
 
   if (user === null) return <Navigate to="/entrar#entrar" replace />
   if (error) return <p role="alert">{error} <a href="">Tentar novamente</a></p>
-  if (!user) return <p role="status">Verificando sua sessão…</p>
+  if (!user) return <LoadingBar label="Verificando sua sessão" />
   return (
     <div className="dashboard-layout" id="area-usuario" tabIndex={-1}>
       <div>

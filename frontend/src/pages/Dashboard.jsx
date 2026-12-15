@@ -1,3 +1,4 @@
+import LoadingBar from '../components/LoadingBar'
 import { useState } from 'react'
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import './Dashboard.css'
@@ -40,7 +41,8 @@ function Dashboard() {
   return (
     <div>
       <DashboardHeader search={search} onSearchChange={setSearch} />
-      <main style={{ padding: '32px' }}>
+      <main className="collection">
+        <span className="side-label">Lado B</span>
         <div className="collection-heading">
           <h1>Sua coleção, {user.name}</h1>
           <button type="button" onClick={() => setModalAberto(true)}>
@@ -48,14 +50,7 @@ function Dashboard() {
           </button>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '20px',
-            margin: '24px 0 32px',
-          }}
-        >
+        <div className="collection-stats">
           <StatCard label="Total de itens" value={totalItems} caption="discos no acervo" />
           <StatCard
             label="Formatos"
@@ -65,30 +60,15 @@ function Dashboard() {
           <StatCard label="Avaliações" value={totalRated} caption="itens avaliados" />
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            marginBottom: '20px',
-          }}
-        >
+        <div className="collection-catalog">
           <h2 style={{ margin: 0 }}>Catálogo</h2>
           <FilterTabs active={filter} onChange={setFilter} />
         </div>
 
-        {loading ? <p>Carregando coleção…</p> : error ? <p role="alert">{error} <button onClick={reload}>Tentar novamente</button></p> : filteredDiscs.length === 0 ? (
+        {loading ? <LoadingBar label="Carregando coleção" /> : error ? <p role="alert">{error} <button onClick={reload}>Tentar novamente</button></p> : filteredDiscs.length === 0 ? (
           <p style={{ color: 'var(--color-muted)' }}>Nenhum disco encontrado.</p>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-              gap: '20px',
-            }}
-          >
+          <div className="collection-grid">
             {filteredDiscs.map((disc) => (
               <DiscCard
                 key={disc.id}

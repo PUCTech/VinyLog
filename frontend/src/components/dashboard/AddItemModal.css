@@ -87,7 +87,7 @@
   border: none;
   background: none;
   font-size: 24px;
-  color: #c0803a;
+  color: var(--green-ink);
   cursor: pointer;
 }
 
