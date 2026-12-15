@@ -8,6 +8,9 @@ from fastapi import APIRouter, HTTPException, Query
 from app.auth.dependencies import CurrentUser, SessionDep
 from app.core.config import settings
 
+Genre = Literal["Rock", "Pop", "Jazz", "Electronic", "Latin", "Hip Hop",
+                   "Funk / Soul", "Reggae", "Blues", "Classical"]
+
 router = APIRouter(prefix="/discogs", tags=["discogs"])
 
 
@@ -33,18 +36,28 @@ def fetch(path, **params):
 
 @router.get("/search")
 def search(user: CurrentUser, session: SessionDep, q: str = Query(min_length=1, max_length=150),
-           format: Literal["Vinyl", "CD"] = "Vinyl", page: int = Query(1, ge=1, le=500)):
+           genre: Genre | None = None, format: Literal["Vinyl", "CD"] | None = None, page: int = Query(1, ge=1, le=500)):
     term = q.strip()
     if not term:
         raise HTTPException(422, "Informe um termo.")
-    field = "barcode" if term.isdigit() and len(term) >= 8 else "q"
+    barcode = term.replace(" ", "").replace("-", "")
+    params = {"barcode": barcode} if barcode.isdigit() and len(barcode) >= 8 else {"q": term}
+    if genre:
+        params["genre"] = genre
+    if format:
+        params["format"] = format
     session.rollback()
-    data = fetch("/database/search", type="release", format=format, page=page,
-                 per_page=20, **{field: term})
-    return {"pages": min(500, data["pagination"]["pages"]), "results": [
-        {key: item.get(key) for key in ("id", "title", "year", "country", "thumb", "catno")}
-        for item in data["results"]
-    ]}
+    data = fetch("/database/search", type="release", page=page, per_page=24, **params)
+    results = []
+    for item in data["results"]:
+        medium = next((f for f in item.get("format", []) if f in ("Vinyl", "CD")), None)
+        if not medium or (format and medium != format):
+            continue
+        results.append({
+            **{key: item.get(key) for key in ("id", "title", "year", "country", "thumb", "catno")},
+            "format": medium,
+        })
+    return {"pages": min(500, data["pagination"]["pages"]), "results": results}
 
 
 def release(release_id: int):
@@ -56,6 +69,8 @@ def release(release_id: int):
         "id": release_id, "title": data["title"], "master": data.get("master_id") or None,
         "artists": [{"id": a["id"], "name": a["name"]} for a in data["artists"]],
         "year": data.get("year") or None, "format": formats[0],
+        "country": data.get("country"),
+        "catno": next((label.get("catno") for label in data.get("labels", []) if label.get("catno")), None),
         "cover": next((i.get("uri") for i in data.get("images", []) if i.get("uri")), None),
         "tracks": [t["title"] for t in data.get("tracklist", []) if t.get("type_") != "heading" and t.get("title")],
     }
@@ -79,8 +94,7 @@ _feed_guard = Lock()
 @router.get("/recommendations")
 def recommendations(
     user: CurrentUser, session: SessionDep,
-    genre: Literal["Rock", "Pop", "Jazz", "Electronic", "Latin", "Hip Hop",
-                   "Funk / Soul", "Reggae", "Blues", "Classical"] | None = None,
+    genre: Genre | None = None,
     page: int = Query(1, ge=1, le=100),
 ):
     session.rollback()

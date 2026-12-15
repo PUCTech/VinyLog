@@ -1,9 +1,11 @@
+import { ChevronDown } from 'lucide-react'
 import LoadingBar from '../components/LoadingBar'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import DashboardHeader from '../components/dashboard/DashboardHeader'
 import AddItemModal from '../components/dashboard/AddItemModal'
 import VinylDisc from '../components/landing/VinylDisc'
+import CatalogSearch from '../components/explore/CatalogSearch'
 import MusicAssistant from '../components/explore/MusicAssistant'
 import Recommendations from '../components/explore/Recommendations'
 import './Explore.css'
@@ -18,8 +20,10 @@ const sections = Object.entries(genres).filter(([value]) => value)
 
 export default function Explore() {
   const [params, setParams] = useSearchParams()
+  const searching = Boolean(params.get('q')?.trim())
   const selected = params.get('genero')
   const genre = Object.hasOwn(genres, selected) ? selected : ''
+  const [open, setOpen] = useState(false)
   const [modal, setModal] = useState(null)
   const [notice, setNotice] = useState('')
 
@@ -28,9 +32,21 @@ export default function Explore() {
     setLoaded(previous => previous.has(value) ? previous : new Set(previous).add(value))
   }, [])
 
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(''), 3500)
+    return () => clearTimeout(timer)
+  }, [notice])
+
   function change(value) {
     setNotice('')
-    setParams(value ? { genero: value } : {}, { preventScrollReset: true })
+    setOpen(false)
+    const next = new URLSearchParams(params)
+    next.delete('pagina')
+    if (value) next.set('genero', value)
+    else next.delete('genero')
+    setParams(next, { preventScrollReset: true })
+    document.getElementById('catalogo').scrollIntoView({ block: 'start' })
   }
 
   return (
@@ -45,29 +61,40 @@ export default function Explore() {
           </div>
           <VinylDisc />
         </div>
-        <div className="explore-catalog">
-          <h2>Descubra por gênero</h2>
-          <div className="explore-genres" role="group" aria-label="Gênero musical">
-            {Object.entries(genres).map(([value, label]) => (
-              <button key={value} aria-pressed={genre === value}
-                onClick={() => change(value)}>{label}</button>
-            ))}
+        <div className="explore-catalog" id="catalogo">
+          <aside className="genre-sidebar" aria-label="Gêneros musicais">
+            <h2>Gêneros</h2>
+            <button className="genre-toggle" aria-controls="genre-list" aria-expanded={open}
+              onClick={() => setOpen(!open)}>
+              Gêneros · {genres[genre]} <ChevronDown size={18} />
+            </button>
+            <div id="genre-list" className="genre-list" role="group" aria-label="Gênero musical">
+              {Object.entries(genres).map(([value, label]) => (
+                <button key={value} aria-pressed={genre === value}
+                  onClick={() => change(value)}>{label}</button>
+              ))}
+            </div>
+          </aside>
+          <div className="catalog-content">
+            <CatalogSearch genre={genre} onSelect={setModal} onSearch={() => setNotice('')} />
+            {notice && <p className="catalog-notice" role="status">{notice}</p>}
+            <div className="genre-feed" hidden={searching}>
+              {genre ? (
+                !loaded.has(genre) && <LoadingBar label={'Carregando ' + genres[genre]} />
+              ) : (
+                <LoadingBar label="Carregando gêneros" progress={loaded.size / sections.length} />
+              )}
+              {sections.map(([value, label]) => (
+                <Recommendations key={value} genre={value} label={label} onReady={onReady}
+                  visible={!genre || genre === value} focused={genre === value} onSelect={setModal} />
+              ))}
+            </div>
           </div>
-          {notice && <p role="status">{notice}</p>}
-          {genre ? (
-            !loaded.has(genre) && <LoadingBar label={'Carregando ' + genres[genre]} />
-          ) : (
-            <LoadingBar label="Carregando gêneros" progress={loaded.size / sections.length} />
-          )}
-          {sections.map(([value, label]) => (
-            <Recommendations key={value} genre={value} label={label} onReady={onReady}
-              visible={!genre || genre === value} focused={genre === value} onSelect={setModal} />
-          ))}
         </div>
       </main>
-      {modal && <AddItemModal initialRelease={modal.release} wishlist={modal.wishlist}
+      {modal && <AddItemModal release={modal.release} wishlist={modal.wishlist}
         onClose={() => setModal(null)}
-        onAdd={() => setNotice(modal.wishlist ? 'Disco adicionado à lista de desejos.' : 'Disco adicionado à coleção.')} />}
+        onAdd={wishlist => setNotice(wishlist ? 'Disco adicionado à lista de desejos.' : 'Disco adicionado à coleção.')} />}
     </>
   )
 }

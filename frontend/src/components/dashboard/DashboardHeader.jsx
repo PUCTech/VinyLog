@@ -11,6 +11,7 @@ function DashboardHeader({ search, onSearchChange }) {
       <nav className="library-nav" aria-label="Área do usuário">
         <NavLink to="/explorar">Explorar</NavLink>
         <NavLink to="/dashboard">Minha coleção</NavLink>
+        <NavLink to="/lista-de-desejos">Lista de desejos</NavLink>
       </nav>
 
       <div className="dashboard-header__actions">

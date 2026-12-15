@@ -7,6 +7,7 @@ from sqlalchemy import delete
 
 from app.auth.dependencies import CurrentUser, SessionDep
 from app.discogs import client, library
+from app.models.entities.collection_items import Collection_item
 from app.models.entities.wishlist import Wishlist
 
 router = APIRouter()
@@ -25,9 +26,27 @@ def get_dashboard(user: CurrentUser, session: SessionDep):
     return {"user": {"name": user.name, "initials": initials}, "items": library.items(session, user.id)}
 
 
+@router.delete("/collection/{item_id}")
+def remove_collection_item(item_id: UUID, user: CurrentUser, session: SessionDep):
+    removed = session.scalar(
+        delete(Collection_item)
+        .where(Collection_item.id == item_id, Collection_item.user_id == user.id)
+        .returning(Collection_item.id)
+    )
+    if removed is None:
+        raise HTTPException(404, "Item não encontrado na sua coleção.")
+    session.commit()
+    return {"ok": True}
+
+
 @router.get("/wishlist")
 def wishlist(user: CurrentUser, session: SessionDep):
     return {"items": library.items(session, user.id, wishlist=True)}
+
+
+@router.post("/wishlist/{item_id}/move-to-collection")
+def move_to_collection(item_id: UUID, user: CurrentUser, session: SessionDep):
+    return library.move_to_collection(session, user.id, item_id)
 
 
 @router.delete("/wishlist/{item_id}")

@@ -53,3 +53,8 @@
     flex-wrap: wrap;
   }
 }
+
+@media (max-width: 460px) {
+  .library-nav { gap: 0; }
+  .library-nav a { font-size: clamp(12px, 3.4vw, 14px); padding: 10px 5px; }
+}

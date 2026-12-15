@@ -29,7 +29,7 @@ def import_edition(session, data, now):
         keys += [f"master:{data['master']}", f"release:{data['id']}"]
         for key in sorted(set(keys) - {"master:None"}):
             session.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": key})
-    edition = session.scalar(select(Edition).where(Edition.discogs_release_id == data["id"]))
+    edition = session.scalar(select(Edition).where(Edition.discogs_release_id == data["id"]).with_for_update())
     if edition:
         return edition
     album = None
@@ -65,6 +65,28 @@ def save(session, user_id: UUID, data, wishlist, rating, review):
         session.add(Review(user_id=user_id, album_id=edition.album_id, rating=rating,
                            review_text=review, created_at=now))
     session.commit()
+
+
+def move_to_collection(session, user_id: UUID, item_id: UUID):
+    wish = session.scalar(
+        select(Wishlist).filter_by(id=item_id, user_id=user_id).with_for_update()
+    )
+    if wish is None:
+        raise HTTPException(404, "Disco não encontrado na sua lista de desejos.")
+
+    # Coordinate with direct imports of this same edition.
+    session.scalar(select(Edition.id).where(Edition.id == wish.edition_id).with_for_update())
+    existing = session.scalar(select(Collection_item.id).filter_by(
+        user_id=user_id, edition_id=wish.edition_id
+    ))
+    if existing is None:
+        session.add(Collection_item(
+            user_id=user_id, edition_id=wish.edition_id,
+            created_at=datetime.now(timezone.utc).replace(tzinfo=None),
+        ))
+    session.delete(wish)
+    session.commit()
+    return {"already_owned": existing is not None}
 
 
 def items(session, user_id, wishlist=False):

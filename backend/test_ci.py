@@ -117,6 +117,27 @@ class ApiTests(unittest.TestCase):
         for path in ("/dashboard", "/wishlist"):
             self.assertEqual(self.client.get(path).json()["items"], [])
 
+    def test_remove_only_own_collection_item(self):
+        self.login()
+        owner = self.client.headers["Authorization"]
+        release = dict(id=456, title="Red", artists=[dict(id=43, name="Artist")],
+                       formats=[dict(name="CD")])
+        with patch("app.discogs.client.fetch", return_value=release):
+            for destination in ("collection", "wishlist"):
+                data = dict(destination=destination, release_id=456)
+                self.assertEqual(self.client.post("/library", json=data).status_code, 201)
+        item = self.client.get("/dashboard").json()["items"][0]
+        path = f"/collection/{item['id']}"
+        del self.client.headers["Authorization"]
+        self.assertEqual(self.client.delete(path).status_code, 401)
+        self.login()
+        self.assertEqual(self.client.delete(path).status_code, 404)
+        self.client.headers["Authorization"] = owner
+        self.assertEqual(self.client.delete(path).status_code, 200)
+        self.assertEqual(self.client.get("/dashboard").json()["items"], [])
+        self.assertEqual(self.client.get("/wishlist").json()["items"][0]["title"], "Red")
+        self.assertEqual(self.client.delete(path).status_code, 404)
+
     def test_album_order_and_edition_matching(self):
         self.login()
         decision = Decision(action="albums", artist="Artist", order="latest", count=2,
@@ -150,3 +171,60 @@ class ApiTests(unittest.TestCase):
             self.assertFalse(self.client.get(path + "&page=2").json()["has_more"])
             self.client.get("/discogs/recommendations?genre=Rock")
             self.assertEqual(fetch.call_count, 3)
+
+    def test_catalog_formats_and_barcode(self):
+        self.login()
+        rows = [dict(id=i, title="Artist - Album", format=[medium])
+                for i, medium in enumerate(["Vinyl", "CD", "Cassette"], 1)]
+        payload = {"results": rows, "pagination": {"pages": 2}}
+        with patch("app.discogs.client.fetch", return_value=payload) as fetch:
+            result = self.client.get("/discogs/search", params={"q": "Artist"}).json()
+            self.assertEqual([item["format"] for item in result["results"]], ["Vinyl", "CD"])
+            self.assertNotIn("format", fetch.call_args.kwargs)
+            result = self.client.get("/discogs/search", params={
+                "q": "0123 4567-89", "format": "CD", "genre": "Jazz", "page": 2,
+            }).json()
+            self.assertEqual([item["id"] for item in result["results"]], [2])
+            self.assertEqual(fetch.call_args.kwargs["barcode"], "0123456789")
+            self.assertEqual(fetch.call_args.kwargs["page"], 2)
+            self.assertEqual(fetch.call_args.kwargs["genre"], "Jazz")
+
+    def test_move_wishlist_item_to_collection(self):
+        self.login()
+        owner = self.client.headers["Authorization"]
+        release = dict(id=789, title="Green", artists=[dict(id=44, name="Artist")],
+                       formats=[dict(name="CD")])
+        data = dict(destination="wishlist", release_id=789)
+        with patch("app.discogs.client.fetch", return_value=release):
+            self.assertEqual(self.client.post("/library", json=data).status_code, 201)
+        wish = self.client.get("/wishlist").json()["items"][0]
+        path = f"/wishlist/{wish['id']}/move-to-collection"
+        self.login()
+        self.assertEqual(self.client.post(path).status_code, 404)
+        self.assertEqual(self.client.get("/dashboard").json()["items"], [])
+        self.client.headers["Authorization"] = owner
+        self.assertEqual(self.client.post(path).json(), {"already_owned": False})
+        self.assertEqual(self.client.get("/wishlist").json()["items"], [])
+        self.assertEqual(self.client.post(path).status_code, 404)
+        collection = self.client.get("/dashboard").json()["items"]
+        self.assertEqual([item["release_id"] for item in collection], [789])
+        with patch("app.discogs.client.fetch", return_value=release):
+            self.assertEqual(self.client.post("/library", json=data).status_code, 201)
+        wish = self.client.get("/wishlist").json()["items"][0]
+        result = self.client.post(f"/wishlist/{wish['id']}/move-to-collection")
+        self.assertEqual(result.json(), {"already_owned": True})
+        self.assertEqual(self.client.get("/wishlist").json()["items"], [])
+        self.assertEqual(self.client.get("/dashboard").json()["items"], collection)
+
+    def test_similar_albums(self):
+        from app.assistant.schemas import SimilarAlbums
+
+        path = "/assistant/similar"
+        data = {"artist": "Pink Floyd", "title": "The Dark Side of the Moon"}
+        self.assertEqual(self.client.post(path, json=data).status_code, 401)
+        self.login()
+        suggestion = dict(artist="Camel", title="Moonmadness", reason="Arranjos progressivos.")
+        response = SimilarAlbums(albums=[dict(data, reason="Original"), suggestion, suggestion])
+        with patch("app.assistant.service.suggest_similar", return_value=response):
+            result = self.client.post(path, json=data)
+        self.assertEqual(result.json(), {"albums": [suggestion]})

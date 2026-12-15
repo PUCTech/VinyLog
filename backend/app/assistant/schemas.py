@@ -35,3 +35,18 @@ class Release(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     releases: list[Release] = Field(default_factory=list)
+
+
+class AlbumReference(BaseModel):
+    artist: Message
+    title: Message
+
+
+class Suggestion(BaseModel):
+    artist: str = Field(min_length=1, max_length=70)
+    title: str = Field(min_length=1, max_length=79)
+    reason: str = Field(min_length=1, max_length=240)
+
+
+class SimilarAlbums(BaseModel):
+    albums: list[Suggestion] = Field(max_length=3)

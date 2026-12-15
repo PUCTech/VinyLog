@@ -1,6 +1,6 @@
-from app.assistant.client import decide
-from app.assistant.schemas import ChatRequest, ChatResponse
-from app.assistant.catalog import album_list, editions
+from app.assistant.client import decide, suggest_similar
+from app.assistant.schemas import AlbumReference, ChatRequest, ChatResponse, SimilarAlbums
+from app.assistant.catalog import album_list, editions, normalize
 
 
 def answer(chat: ChatRequest) -> ChatResponse:
@@ -33,3 +33,14 @@ def answer(chat: ChatRequest) -> ChatResponse:
                 "Não encontrei essa edição em vinil ou CD. Pode informar o artista e o título?")
         return ChatResponse(reply=(reply + " " + note).strip(), releases=releases)
     return ChatResponse(reply=reply or "Qual artista ou disco você quer conhecer?")
+
+
+def similar_albums(album: AlbumReference) -> SimilarAlbums:
+    seen = {normalize(album.title)}
+    results = []
+    for suggestion in suggest_similar(album).albums:
+        title = normalize(suggestion.title)
+        if title and title not in seen and normalize(suggestion.artist):
+            seen.add(title)
+            results.append(suggestion)
+    return SimilarAlbums(albums=results)

@@ -1,0 +1,50 @@
+.catalog-search { margin-bottom: 28px; }
+.catalog-search form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #bbb;
+  background: #fafafa;
+  border-radius: 36px;
+  padding: 6px 6px 6px 20px;
+}
+.catalog-search form:focus-within { border-color: #111; box-shadow: 0 0 0 3px #52ec8350; }
+.catalog-search input { flex: 1; min-width: 0; background: transparent; border: 0; font-size: 16px; outline: none; }
+.catalog-search form button, .catalog-results .feed-actions button {
+  background: #101010;
+  border-radius: 28px;
+  padding: 13px 26px;
+  color: white;
+  font-weight: 700;
+}
+.catalog-search form button:hover { color: #111; background: var(--color-mint); }
+.catalog-options, .catalog-clear { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.catalog-options { justify-content: space-between; margin: 14px 0; }
+.catalog-options .explore-genres { margin: 0; }
+.catalog-clear { font-size: 14px; }
+.catalog-results { margin-top: 32px; overflow-wrap: anywhere; }
+.catalog-results h2 { margin-bottom: 20px; }
+.catalog-result {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto auto;
+  gap: 18px;
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  width: 100%;
+  padding: 14px 8px;
+  text-align: left;
+}
+.catalog-result:hover { background: #f5f6f5; }
+.catalog-result img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+.catalog-result small { display: block; margin-top: 6px; color: #555; }
+.catalog-result b { background: #eee; border-radius: 16px; padding: 6px 12px; font-size: 12px; }
+.catalog-results .feed-actions button:disabled { opacity: .4; cursor: default; }
+.catalog-notice { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111; color: white; border-left: 4px solid var(--color-mint); padding: 14px 20px; z-index: 15; }
+@media (max-width: 600px) {
+  .catalog-search form { padding-left: 12px; gap: 6px; }
+  .catalog-search form button { padding-inline: 14px; }
+  .catalog-result { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; padding-inline: 0; }
+  .catalog-result > svg:last-child { display: none; }
+  .catalog-result .loading-bar { grid-column: 1 / -1; }
+  .catalog-notice { width: 90%; }
+}

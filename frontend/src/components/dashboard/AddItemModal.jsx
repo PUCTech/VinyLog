@@ -1,113 +1,122 @@
+import { useEffect, useRef, useState } from 'react'
+import { Heart, ListMusic, Plus, Sparkles, Star, X } from 'lucide-react'
+import SimilarAlbums from './SimilarAlbums'
 import LoadingBar from '../LoadingBar'
-import { useState } from 'react'
 import { api } from '../../helpers/api'
 import './AddItemModal.css'
 
-function AddItemModal({ onClose, onAdd, wishlist = false, initialRelease = null }) {
-  const [q, setQuery] = useState('')
-  const [format, setFormat] = useState('Vinyl')
-  const [results, setResults] = useState(null)
-  const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState(initialRelease)
+export default function AddItemModal({ onClose, onAdd, wishlist = false, release }) {
+  const [panel, setPanel] = useState('tracks')
+  const [requested, setRequested] = useState(false)
+  const dialog = useRef(null)
   const [rating, setRating] = useState(0)
   const [review, setReview] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const hasReview = Boolean(rating || review.trim())
+  const invalidReview = !rating && Boolean(review.trim())
 
-  async function run(action) {
+  useEffect(() => {
+    const element = dialog.current
+    element.showModal()
+    return () => element.close()
+  }, [])
+
+  async function save(toWishlist) {
+    if (busy) return
     setBusy(true)
     setError('')
     try {
-      await action()
+      await api('/library', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          release_id: release.id,
+          destination: toWishlist ? 'wishlist' : 'collection',
+          rating: toWishlist ? 0 : rating,
+          review: toWishlist ? '' : review,
+        }),
+      })
+      onAdd(toWishlist)
+      onClose()
     } catch (err) {
       setError(err.message)
-    } finally {
       setBusy(false)
     }
   }
 
-  function search(number) {
-    run(async () => {
-      const params = new URLSearchParams({ q: q.trim(), format, page: number })
-      setResults(await api('/discogs/search?' + params))
-      setPage(number)
-    })
-  }
-
-  function save() {
-    run(async () => {
-      await api('/library', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ release_id: selected.id, rating, review,
-          destination: wishlist ? 'wishlist' : 'collection' }),
-      })
-      onAdd()
-      onClose()
-    })
-  }
-
   return (
-    <div className="modal-overlay" onClick={() => !busy && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label="Adicionar disco"
-        onClick={e => e.stopPropagation()}>
-        <button disabled={busy} className="modal-close" aria-label="Fechar" onClick={onClose}>×</button>
-        <h2>{wishlist ? 'Lista de desejos' : 'Adicionar à coleção'}</h2>
-        <form onSubmit={e => { e.preventDefault(); if (!busy) selected ? save() : search(1) }}>
-          {!selected ? <>
-            <label>Álbum, artista ou código de barras
-              <input required maxLength={150} disabled={busy} value={q}
-                onChange={e => { setQuery(e.target.value); setResults(null) }} />
-            </label>
-            <div className="modal-row">
-              {['Vinyl', 'CD'].map(f => (
-                <button key={f} type="button" disabled={busy}
-                  className={format === f ? 'format active' : 'format'}
-                  onClick={() => { setFormat(f); setResults(null) }}>{f === 'Vinyl' ? 'Vinil' : f}</button>
-              ))}
+    <dialog className="edition-dialog" ref={dialog} aria-labelledby="edition-title"
+      onCancel={e => { e.preventDefault(); if (!busy) onClose() }}
+      onClick={e => { if (e.target === dialog.current && !busy) onClose() }}>
+      <div className="edition-sheet">
+        <button className="edition-close" type="button" disabled={busy} aria-label="Fechar" onClick={onClose}>
+          <X size={19} />
+        </button>
+        <div className="edition-scroll">
+          <header className="edition-hero">
+            <div className="edition-art">
+              {release.cover && <img src={release.cover} alt="" onError={e => { e.currentTarget.hidden = true }} />}
             </div>
-            <button className="modal-submit" disabled={busy || !q.trim()}>Buscar discos</button>
-            {results?.results.length === 0 && <p>Nenhuma edição encontrada.</p>}
-            {results?.results.map(item => (
-              <div key={item.id} className="release-row">
-                <button type="button" disabled={busy} onClick={() => run(async () =>
-                  setSelected(await api('/discogs/releases/' + item.id)))}>
-                  {item.thumb && <img src={item.thumb} alt="" width="52" height="52" />}
-                  <span>{item.title}<small>{[item.year, item.country, item.catno].filter(Boolean).join(' · ')}</small></span>
-                </button>
+            <div>
+              <span className="edition-format">{release.format === 'Vinyl' ? 'Vinil' : 'CD'}</span>
+              <h2 id="edition-title">{release.title}</h2>
+              <p>{release.artists.map(a => a.name).join(', ')}</p>
+              <small>{[release.year, release.country, release.catno].filter(Boolean).join(' · ')}</small>
+            </div>
+          </header>
+          <div className="edition-tabs" role="group" aria-label="Informações do álbum">
+            <button aria-pressed={panel === 'tracks'} onClick={() => setPanel('tracks')}>
+              <ListMusic size={17} /> Faixas ({release.tracks.length})
+            </button>
+            <button aria-pressed={panel === 'similar'} onClick={() => { setRequested(true); setPanel('similar') }}>
+              <Sparkles size={16} /> Similares com IA
+            </button>
+            {!wishlist && <button aria-pressed={panel === 'review'} onClick={() => setPanel('review')}>
+              <Star size={16} fill={rating ? 'currentColor' : 'none'} /> Avaliar
+            </button>}
+          </div>
+          <div className="edition-body">
+            {panel === 'tracks' && (release.tracks.length ? (
+              <ol className="edition-tracks">
+                {release.tracks.map((track, i) => <li key={i}>{track}</li>)}
+              </ol>
+            ) : <p>Esta edição não tem faixas cadastradas.</p>)}
+            {requested && <div hidden={panel !== 'similar'}><SimilarAlbums release={release} /></div>}
+            {panel === 'review' && (
+              <div className="edition-review">
+                <strong>Que nota você dá ao álbum?</strong>
+                <div className="edition-stars">
+                  {[1, 2, 3, 4, 5].map(n => <button type="button" key={n} aria-label={n + ' estrelas'}
+                    aria-pressed={rating === n} disabled={busy} onClick={() => setRating(n === rating ? 0 : n)}>
+                    <Star fill={rating >= n ? 'currentColor' : 'none'} />
+                  </button>)}
+                  {rating > 0 && <span>{rating}/5</span>}
+                </div>
+                <label>Resenha opcional
+                  <textarea placeholder="O que chamou sua atenção neste disco?" rows="3" disabled={busy}
+                    maxLength={5000} value={review} onChange={e => setReview(e.target.value)} />
+                </label>
+                <small>A avaliação será salva ao adicionar o disco à coleção.</small>
               </div>
-            ))}
-            {results?.pages > 1 && <div className="modal-row">
-              <button type="button" className="format" disabled={busy || page === 1} onClick={() => search(page - 1)}>Anterior</button>
-              <span>{page} / {results.pages}</span>
-              <button type="button" className="format" disabled={busy || page === results.pages} onClick={() => search(page + 1)}>Próxima</button>
-            </div>}
-          </> : <>
-            <button type="button" className="format" disabled={busy}
-              onClick={() => { if (initialRelease) return onClose(); setSelected(null); setError(''); setRating(0); setReview('') }}>← Resultados</button>
-            {selected.cover && <img src={selected.cover} alt="" width="120" />}
-            <strong>{selected.title}</strong>
-            <span>{selected.artists.map(a => a.name).join(', ')} · {selected.year} · {selected.format === 'Vinyl' ? 'Vinil' : 'CD'}</span>
-            <details><summary>Faixas ({selected.tracks.length})</summary>
-              <ol>{selected.tracks.map((track, i) => <li key={i}>{track}</li>)}</ol>
-            </details>
-            {!wishlist && <>
-              <div className="stars-input">
-                {[1, 2, 3, 4, 5].map(n => <button type="button" key={n} aria-label={n + ' estrelas'}
-                  onClick={() => setRating(n === rating ? 0 : n)}>{n <= rating ? '★' : '☆'}</button>)}
-              </div>
-              <label>Resenha opcional (requer nota)
-                <textarea rows="3" maxLength={5000} value={review} onChange={e => setReview(e.target.value)} />
-              </label>
-            </>}
-            <button className="modal-submit" disabled={busy}>{wishlist ? 'Adicionar à lista' : 'Adicionar à coleção'}</button>
-          </>}
-          {busy && <LoadingBar label="Processando disco" />}
-          {error && <p className="modal-error" role="alert">{error}</p>}
-        </form>
+            )}
+          </div>
+        </div>
+        <footer className="edition-footer">
+          {invalidReview && <p role="alert">Escolha uma nota em Avaliar para salvar a resenha.</p>}
+          {error && <p role="alert">{error}</p>}
+          {busy && <LoadingBar label="Salvando disco" />}
+          <div className="edition-actions">
+            <button disabled={busy || invalidReview} onClick={() => save(wishlist)}>
+              {wishlist ? <Heart size={18} /> : <Plus size={18} />}
+              {wishlist ? 'Adicionar à lista de desejos' : 'Adicionar à coleção'}
+            </button>
+            {!wishlist && !hasReview && <button disabled={busy} onClick={() => save(true)}>
+              <Heart size={17} /> Lista de desejos
+            </button>}
+          </div>
+        </footer>
       </div>
-    </div>
+    </dialog>
   )
 }
-
-export default AddItemModal

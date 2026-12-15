@@ -39,12 +39,12 @@
   .loading-bar:not([aria-valuenow]) > span { animation: none; transform: scaleX(.5); }
 }
 
-.explore-catalog > .loading-bar {
+.genre-feed > .loading-bar {
   width: 100%;
   margin: 0;
   transition: opacity .2s .35s;
 }
-.explore-catalog > .loading-bar[aria-valuenow="100"] {
+.genre-feed > .loading-bar[aria-valuenow="100"] {
   opacity: 0;
   visibility: hidden;
   transition: opacity .2s .35s, visibility 0s .55s;

@@ -11,7 +11,7 @@
   overflow-wrap: anywhere;
 }
 
-.collection-heading button {
+.collection :is(.collection-heading, .collection-empty) button {
   padding: 10px 20px;
   border: none;
   border-radius: 999px;
@@ -23,7 +23,7 @@
 
 .collection { padding: 44px var(--gutter); }
 .collection .side-label { color: var(--green-ink); margin-bottom: 12px; }
-.collection-heading button:hover { background: #111; color: white; }
+.collection :is(.collection-heading, .collection-empty) button:hover { background: #111; color: white; }
 .collection-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -37,3 +37,19 @@
   .collection-stats .stat-card__caption { display: none; }
   .collection-stats .stat-card__value { font-size: 18px; }
 }
+
+.collection-empty {
+  margin-top: 32px;
+  padding: clamp(28px, 6vw, 64px) 20px;
+  text-align: center;
+  background: #f6f6f6;
+  border-radius: 12px;
+}
+.collection-empty .vinyl-disc {
+  width: 124px;
+  margin: 0 auto 30px;
+  filter: drop-shadow(0 8px 8px #0003);
+}
+.collection-empty h2 { margin: 0; font-size: clamp(24px, 3vw, 32px); }
+.collection-empty p { max-width: 440px; margin: 12px auto 24px; line-height: 1.5; color: var(--color-muted); }
+.collection-empty button { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }

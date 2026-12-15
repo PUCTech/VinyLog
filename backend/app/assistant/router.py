@@ -4,8 +4,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 
-from app.assistant.schemas import ChatRequest, ChatResponse
-from app.assistant.service import answer
+from app.assistant.schemas import AlbumReference, ChatRequest, ChatResponse, SimilarAlbums
+from app.assistant.service import answer, similar_albums
 from app.auth.dependencies import CurrentUser, SessionDep
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
@@ -30,3 +30,10 @@ def chat(data: ChatRequest, user: CurrentUser, session: SessionDep) -> ChatRespo
     check_limit(user.id)
     session.rollback()
     return answer(data)
+
+
+@router.post("/similar")
+def similar(data: AlbumReference, user: CurrentUser, session: SessionDep) -> SimilarAlbums:
+    check_limit(user.id)
+    session.rollback()
+    return similar_albums(data)

@@ -1,13 +1,8 @@
+import record from '../../assets/images/vinylog-lp.webp'
 import './VinylDisc.css'
 
 function VinylDisc() {
-  return (
-    <div className="vinyl-disc" aria-hidden="true">
-      <div className="vinyl-label">
-        <div className="vinyl-hole"></div>
-      </div>
-    </div>
-  )
+  return <img className="vinyl-disc" src={record} alt="" width="1254" height="1254" />
 }
 
 export default VinylDisc
