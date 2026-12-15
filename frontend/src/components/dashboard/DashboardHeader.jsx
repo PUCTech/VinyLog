@@ -1,6 +1,7 @@
 import logo from "../../assets/images/logo.png";
 import { mockUser } from "../../data/mockDiscs";
 import './DashboardHeader.css'
+import AvatarMenu from './AvatarMenu'
 
 function DashboardHeader({ onAddClick, search, onSearchChange }) {
   return (
@@ -19,7 +20,7 @@ function DashboardHeader({ onAddClick, search, onSearchChange }) {
         + Adicionar Disco
       </button>
 
-      <div className="dashboard-header__avatar">{mockUser.initials}</div>
+      <AvatarMenu />
     </header>
   )
 }
